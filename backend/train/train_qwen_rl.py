@@ -118,6 +118,14 @@ def load_model(
     _ACTION_TOKEN_IDS_CACHE = None
 
     use_qlora = _should_use_qlora()
+    if adapter_path:
+        if not Path(adapter_path).is_dir():
+            raise FileNotFoundError("Requested SFT warm-start adapter directory is missing.")
+        if use_qlora:
+            raise ValueError(
+                "Requested SFT warm start cannot be merged by the QLoRA path. "
+                "Use the FP16 path or an offline merged base; omit the adapter only for intentional base-only training."
+            )
     print(f"[LiveRL] Loading base model: {model_id} (QLoRA={use_qlora})")
 
     tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True, token=token)
@@ -160,21 +168,16 @@ def load_model(
         base = AutoModelForCausalLM.from_pretrained(
             model_id, dtype=dtype, trust_remote_code=True, token=token,
         )
-        if adapter_path and Path(adapter_path).exists():
+        if adapter_path:
             print(f"[LiveRL] Loading SFT adapter from: {adapter_path}")
             try:
                 from peft import PeftModel
                 base = PeftModel.from_pretrained(base, adapter_path)
                 base = base.merge_and_unload()
                 print("[LiveRL] SFT adapter merged into base weights.")
-            except Exception as e:
-                print(f"[LiveRL] Could not merge SFT adapter ({e}), continuing with base model.")
+            except Exception as exc:
+                raise RuntimeError("Requested SFT warm-start merge failed; refusing to train from base weights.") from exc
         base = base.to(device)
-    elif adapter_path and Path(adapter_path).exists():
-        print(
-            "[LiveRL] QLoRA mode: SFT merge skipped (use fp16 path or merge offline). "
-            "Training LoRA on 4-bit base."
-        )
 
     try:
         from peft import prepare_model_for_kbit_training

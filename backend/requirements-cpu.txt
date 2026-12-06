@@ -1,3 +1,4 @@
+# Python 3.11+ is required by the pinned NumPy/Pandas versions below.
 # Pinned direct dependencies for the CySent v1 CPU research/demo path.
 fastapi==0.136.0
 uvicorn[standard]==0.44.0

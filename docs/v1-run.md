@@ -4,8 +4,8 @@ CySent v1 is a reproducible research and demonstration system. The artifact-free
 
 ## Requirements
 
-- Python 3.10 or newer
-- Node.js 18 or newer
+- Python 3.11 or newer (required by the pinned CPU NumPy/Pandas dependencies)
+- Node.js 20.9 or newer; a maintained Node.js LTS release is recommended
 - npm
 - Windows PowerShell commands are shown first; equivalent POSIX commands follow where they differ.
 
@@ -34,6 +34,8 @@ From the repository root:
 .\.venv\Scripts\python.exe -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000
 ```
 
+Run startup commands from the repository root so relative configuration paths resolve correctly.
+
 The API is available at `http://127.0.0.1:8000`. Use `GET /agents` to inspect which canonical policies are currently available and why unavailable policies cannot run.
 
 ## Start the Frontend
@@ -46,6 +48,10 @@ npm run dev
 ```
 
 Open `http://localhost:3000`. The frontend uses `http://127.0.0.1:8000` by default unless `NEXT_PUBLIC_API_URL` is set.
+
+The API allows browser requests from `http://localhost:3000`, `http://127.0.0.1:3000`, and `http://[::1]:3000` by default. For another frontend port, set `CYSENT_CORS_ORIGINS` to the comma-separated exact origins before starting the backend. Set `NEXT_PUBLIC_API_URL` before starting/building the frontend if the backend address changes.
+
+`POST /train` is disabled unless `CYSENT_TRAIN_TOKEN` is configured in the backend environment. Authorized requests must send `Authorization: Bearer <token>`. Random/manual simulation endpoints do not require this training token. Keep it out of frontend/public environment variables.
 
 ## CPU Demonstration
 
@@ -66,6 +72,7 @@ The frozen three-case matrix can be rerun for artifact-free policies:
 ```
 
 Choose a new output directory for each run. Do not overwrite the frozen evidence under `outputs/benchmarks/p1_baseline_v2` or `outputs/benchmarks/p2_fresh_ppo_primary`.
+The runner rejects frozen directories and their descendants, and rejects nonempty outputs unless a compatible `--resume` run is requested.
 
 ## PPO Artifacts
 
@@ -114,7 +121,7 @@ The original SFT/RL notebooks are historical training records, not the canonical
 Backend suite:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests -q
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 ```
 
 Frontend checks:

@@ -61,7 +61,9 @@ export default function HomePage() {
   const liveIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const replayIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const activeState = replayActive && frames.length > 0 ? frames[Math.min(replayIndex, frames.length - 1)].state : state;
+  const activeFrame = replayActive && frames.length > 0 ? frames[Math.min(replayIndex, frames.length - 1)] : null;
+  const activeState = activeFrame?.state ?? state;
+  const activeResult = activeFrame?.result ?? latestResult;
 
   useEffect(() => { stateRef.current = state; }, [state]);
 
@@ -226,7 +228,8 @@ export default function HomePage() {
 
       <Topbar
         scenario={scenario} difficulty={difficulty} attacker={attacker} strategyMode={strategyMode}
-        actionSource={actionSource} agentOptions={agentOptions} activeAgentLabel={activeAgentLabel}
+        actionSource={actionSource} agentOptions={agentOptions}
+        activeAgentLabel={activeFrame ? activeFrame.result.active_agent ?? formatAgentLabel(activeFrame.result.action_source) : activeAgentLabel}
         running={running} busy={busy} configLocked={running} startLabel={startLabel}
         onScenarioChange={(value) => { setScenario(value); markConfigurationPending(); }}
         onDifficultyChange={(value) => { setDifficulty(value); markConfigurationPending(); }}
@@ -270,7 +273,7 @@ export default function HomePage() {
         </section>
 
         <ActionControls
-          latestResult={latestResult}
+          latestResult={activeResult}
           manualEnabled={episodeReady && !running && !completed}
           busy={busy}
           onManualAction={(actionName, actionId) => void handleManualAction(actionName, actionId)}

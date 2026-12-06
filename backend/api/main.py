@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hmac
 import threading
 import uuid
 from pathlib import Path
@@ -8,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import os
 import time
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -63,10 +64,16 @@ _load_local_env_file()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[
+        origin.strip()
+        for origin in os.getenv(
+            "CYSENT_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,http://[::1]:3000",
+        ).split(",")
+        if origin.strip() and origin.strip() != "*"
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization", "X-Session-ID"],
 )
 
 
@@ -490,8 +497,20 @@ def export_replay(episode_id: str, request: Request) -> JSONResponse:
     return JSONResponse(content=payload, headers=headers)
 
 
+def _require_training_auth(request: Request) -> None:
+    expected = os.getenv("CYSENT_TRAIN_TOKEN", "")
+    if not expected:
+        raise HTTPException(status_code=403, detail="API training is disabled; configure CYSENT_TRAIN_TOKEN to enable it.")
+    authorization = request.headers.get("authorization", "")
+    scheme, _, supplied = authorization.partition(" ")
+    if scheme.lower() != "bearer" or not hmac.compare_digest(supplied.encode(), expected.encode()):
+        raise HTTPException(
+            status_code=401, detail="Training authorization required.", headers={"WWW-Authenticate": "Bearer"},
+        )
+
+
 @app.post("/train")
-def start_training(req: TrainRequest) -> Dict[str, Any]:
+def start_training(req: TrainRequest, _: None = Depends(_require_training_auth)) -> Dict[str, Any]:
     rt = _default_runtime()
     if rt.training["running"]:
         raise HTTPException(status_code=409, detail="training already in progress")

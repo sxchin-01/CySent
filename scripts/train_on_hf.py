@@ -83,9 +83,11 @@ def main():
                 args.sft_adapter, token=token, cache_dir="/tmp/sft_cache",
             )
             print(f"SFT adapter downloaded to: {sft_local}")
-        except Exception as e:
-            print(f"SFT adapter download failed ({e}), training from base model.")
-            sft_local = None
+        except Exception as exc:
+            raise RuntimeError(
+                "Requested SFT adapter download failed; refusing base-only training. "
+                "Use --no-warmstart only when base-only training is intentional."
+            ) from exc
 
     # ── 3. Run live RL training ─────────────────────────────────
     output_dir = "/tmp/cysent_qwen_rl"

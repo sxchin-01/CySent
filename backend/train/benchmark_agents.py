@@ -670,7 +670,7 @@ def build_metadata(*, agents: Sequence[str], seeds: Sequence[int], plan: Sequenc
             "committed": bool(_git("ls-files", _display_path(ppo_path))),
             "vecnormalize_required": False,
             "provenance": "Incomplete; compatibility verified, exact P0-corrected training source not claimed.",
-        },
+        } if {PPO_AGENT, "hybrid_router"}.intersection(agents) else None,
         "fresh_ppo": {
             "label": "Fresh PPO Primary Best Checkpoint",
             "agent_id": FRESH_PPO_AGENT,
@@ -698,7 +698,7 @@ def _resume_contract(metadata: Dict[str, Any]) -> Dict[str, Any]:
         "max_steps": metadata["max_steps"],
         "matrix": metadata["matrix"],
         "source_sha256": metadata["environment"]["source_sha256"],
-        "ppo": {key: metadata["ppo"][key] for key in ("agent_id", "path", "sha256")},
+        "ppo": {key: metadata["ppo"][key] for key in ("agent_id", "path", "sha256")} if metadata["ppo"] is not None else None,
         "fresh_ppo": metadata["fresh_ppo"],
         "qwen_model": metadata["qwen_model"],
         "qwen_policy": metadata["qwen_policy"],
@@ -743,6 +743,13 @@ def run_benchmark(*, agents: Sequence[str], seeds: Sequence[int], outdir: Path, 
             raise ValueError(f"Resumable Qwen/Hybrid runs require model metadata fields: {', '.join(missing)}")
 
     outdir = outdir if outdir.is_absolute() else PROJECT_ROOT / outdir
+    resolved_outdir = outdir.resolve()
+    for frozen_name in ("p1_baseline_v2", "p2_fresh_ppo_primary"):
+        frozen = (PROJECT_ROOT / "outputs" / "benchmarks" / frozen_name).resolve()
+        if resolved_outdir == frozen or frozen in resolved_outdir.parents:
+            raise ValueError(f"Refusing to write into frozen benchmark evidence: {outdir}")
+    if not resume and outdir.exists() and any(outdir.iterdir()):
+        raise FileExistsError(f"Refusing to overwrite nonempty benchmark output directory: {outdir}")
     rows: List[EpisodeResult] = []
     failures: List[FailureResult] = []
     metadata: Optional[Dict[str, Any]] = None

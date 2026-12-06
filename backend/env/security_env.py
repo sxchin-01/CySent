@@ -513,7 +513,7 @@ class CySentSecurityEnv(gym.Env[np.ndarray, int]):
             network_risk_override=network_risk_now,
             risk_breakdown_override=risk_breakdown_now,
         )
-        info["termination_reason"] = termination_reason
+        info["termination_reason"] = "max_steps" if truncated and not terminated else termination_reason
         info["reward_breakdown"] = reward_debug
 
         self.previous_action_name = action_name

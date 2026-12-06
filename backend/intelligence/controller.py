@@ -49,10 +49,14 @@ class IntelligenceController:
                 "rationale": "Manual action supplied by human operator.",
             }
 
-        if source in {"heuristic_ai", "ppo_ai", "ppo_agent", "hf_llm_agent"}:
+        if source in {
+            "heuristic_ai", "ppo_ai", "ppo_agent", "hf_llm_agent", "hf_generative_legacy",
+            "random", "heuristic", "ppo_historical_checkpoint", "ppo_fresh_checkpoint",
+            "qwen_rl", "hybrid_router",
+        }:
             choice = self._heuristic_choice(assets=assets, risk_breakdown=risk_breakdown, forecast=forecast)
             # For ppo_ai source, this is a recommendation wrapper only; external PPO action remains authoritative.
-            confidence = 0.62 if source == "heuristic_ai" else 0.55
+            confidence = 0.62 if source in {"heuristic_ai", "heuristic"} else 0.55
             return {
                 "source": source,
                 "recommended_action_id": choice["action_id"],
