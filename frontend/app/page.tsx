@@ -12,6 +12,7 @@ import { NetworkGraph } from "@/components/network-graph";
 import { ReplayControls } from "@/components/replay-controls";
 import { Topbar } from "@/components/topbar";
 import { fetchAgents, fetchState, resetSimulation, step, stepWithActionName } from "@/lib/api";
+import { BenchmarkComparison } from "@/components/benchmark-comparison";
 import { AgentAvailability, EnvState, StepResult, StrategyMode, TimelineFrame, TimelinePoint, ActionSource } from "@/lib/types";
 
 const initialState: EnvState = {
@@ -36,7 +37,7 @@ export default function HomePage() {
   const [difficulty, setDifficulty] = useState("hard");
   const [attacker, setAttacker] = useState("ransomware_gang");
   const [strategyMode, setStrategyMode] = useState<StrategyMode>("balanced");
-  const [actionSource, setActionSource] = useState<ActionSource>("random");
+  const [actionSource, setActionSource] = useState<ActionSource>("ppo_v2_masked");
   const [agentOptions, setAgentOptions] = useState<AgentAvailability[]>(INITIAL_AGENT_OPTIONS);
   const [activeAgentLabel, setActiveAgentLabel] = useState("No action executed");
 
@@ -74,6 +75,10 @@ export default function HomePage() {
         const [live, agents] = await Promise.all([fetchState(), fetchAgents()]);
         setState(live);
         setAgentOptions(agents.agents);
+        if (!agents.agents.some((agent) => agent.identity === "ppo_v2_masked" && agent.available)) {
+          setActionSource("random");
+          setActiveAgentLabel("PPO-v2 unavailable; Random selected");
+        }
         stateRef.current = live;
         setTimeline([{
           turn: live.step, reward: 0, risk: live.network_risk,
@@ -350,6 +355,7 @@ export default function HomePage() {
             />
           </div>
         </motion.section>
+        <BenchmarkComparison />
       </motion.div>
 
       {/* ── Timeline toggle ──────────────────────────────────────── */}
@@ -420,6 +426,7 @@ const AGENT_LABELS: Record<ActionSource | "manual", string> = {
   heuristic: "Heuristic Baseline",
   ppo_historical_checkpoint: "Historical PPO",
   ppo_fresh_checkpoint: "Fresh PPO",
+  ppo_v2_masked: "PPO-v2 (Masked)",
   qwen_rl: "Qwen RL Policy",
   hybrid_router: "Hybrid Router",
   manual: "Manual Defender",

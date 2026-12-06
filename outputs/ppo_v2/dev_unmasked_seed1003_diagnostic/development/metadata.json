@@ -1,0 +1,66 @@
+{
+  "split": "development",
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "cases": [
+    {
+      "scenario": "bank",
+      "difficulty": "hard",
+      "attacker": "ransomware_gang"
+    },
+    {
+      "scenario": "saas",
+      "difficulty": "hard",
+      "attacker": "silent_apt"
+    },
+    {
+      "scenario": "hospital",
+      "difficulty": "medium",
+      "attacker": "insider_saboteur"
+    }
+  ],
+  "variant": "unmasked",
+  "masking_enabled": false,
+  "observation_schema": {
+    "version": "ppo_v2_public_cooldowns_v1",
+    "environment_dimensions": 67,
+    "policy_dimensions": 71,
+    "appended_features": [
+      "cooldown_rotate_credentials/2",
+      "cooldown_restore_backup/2",
+      "cooldown_investigate_top_alert/2",
+      "cooldown_segment_finance_database/2"
+    ],
+    "range": [
+      0.0,
+      1.0
+    ]
+  },
+  "max_steps": 150,
+  "expected_episode_count": 60,
+  "completed_episode_count": 60,
+  "failures": [],
+  "inference_modes": [
+    "deterministic",
+    "stochastic"
+  ],
+  "held_out_accessed": false,
+  "selected": null,
+  "selection_gate": {
+    "breach_reference": "random",
+    "maximum_breach_increase": 0.0,
+    "availability_reference": "heuristic",
+    "maximum_uptime_decrease": 0.01,
+    "ranking": [
+      "final_network_risk",
+      "breach_rate",
+      "mean_uptime",
+      "total_reward"
+    ]
+  }
+}

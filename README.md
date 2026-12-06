@@ -37,6 +37,9 @@ a requested action when constraints such as cooldowns or action validity make
 it unavailable. CySent therefore records requested and executed actions
 separately.
 
+The isolated PPO-v2 wrapper adds four normalized public cooldown features for a
+71-value policy input; legacy agents retain the original 67-value interface.
+
 ## Architecture
 
 ```mermaid
@@ -59,7 +62,8 @@ flowchart LR
 ```
 
 The frontend is an observable local demo interface. Scientific comparisons
-are produced by `backend/train/benchmark_agents.py`, not by the UI or the
+are produced by `backend/train/benchmark_agents.py` and the isolated
+`backend/train/ppo_v2_experiment.py`, not by the UI or the
 deprecated API benchmark endpoint. See [Architecture](docs/architecture.md)
 for component and data-contract details.
 
@@ -68,9 +72,10 @@ for component and data-contract details.
 | Identity | Method | Live/demo status | Artifact requirement | Evaluation status |
 |---|---|---|---|---|
 | `random` | Seeded random baseline | Live | None | Frozen P1/P2 evidence |
-| `heuristic` | Deterministic visible-state rules | Benchmark-only | None | Frozen P1/P2 evidence |
+| `heuristic` | Deterministic visible-state rules | Live | None | Frozen P1/P2 evidence |
 | `ppo_historical_checkpoint` | Stable-Baselines3 PPO | Live when verified | External checkpoint | Frozen P1/P2 evidence |
-| `ppo_fresh_checkpoint` | Fresh Stable-Baselines3 PPO | Benchmark-only | External checkpoint | Frozen P2 evidence |
+| `ppo_fresh_checkpoint` | Fresh Stable-Baselines3 PPO | Live when verified | External checkpoint | Frozen P2 evidence |
+| `ppo_v2_masked` | MaskablePPO, 71 policy features, seeded stochastic inference | Default demo when verified | Bundled seed-1003 checkpoint | Saved development and held-out evidence; no significance claim |
 | `qwen_rl` | Historical constrained Qwen policy | Live when verified | Immutable merged snapshot and practical GPU | Real-model smoke; controlled benchmark incomplete |
 | `hybrid_router` | Historical PPO with risk/periodic Qwen routing | Live when both dependencies are verified | Historical PPO and Qwen artifacts | Unit-tested; real-model evaluation incomplete |
 
@@ -156,13 +161,16 @@ unresolved. Controlled Hybrid performance has not been measured.
 
 ## Quick Start
 
-The artifact-free CPU path is the v1 minimum reproducible demo.
+The proposed tracked package runs PPO-v2 and its saved benchmark view on CPU
+without a model download. Random, Heuristic, and manual actions also remain
+available without artifacts. See the [exact package allowlist](docs/ppo-v2-tracking.txt).
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -r backend/requirements-cpu.txt
+python -m pip install -r backend/requirements-ppo-v2.txt
+python -m backend.artifacts ppo_v2_masked
 npm --prefix frontend ci
 ```
 
@@ -178,7 +186,8 @@ In a second terminal, start the frontend:
 npm --prefix frontend run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Open `http://127.0.0.1:3000`. Random is the default artifact-free live policy.
+Open `http://127.0.0.1:3000`. PPO-v2 (Masked) is the default demo choice when
+available; Random is visibly selected if PPO-v2 is unavailable.
 The UI also exposes compact manual BLUE actions. `/agents` reports which
 artifact-dependent policies are actually available; unavailable policies are
 not silently substituted.
@@ -196,6 +205,12 @@ hashes. Qwen requires the pinned external merged-model snapshot and a CUDA GPU
 for the evaluated local path. The original SFT/RL training notebooks are
 historical material, not required for v1 CPU reproduction.
 
+The bundled PPO-v2 evidence keeps all six training runs and their development
+results, including ineligible unmasked seed 1003, plus the five eligible
+held-out evaluations. Historical P1/P2 seed sets remain separate. The run guide
+documents exact artifact sizes, paths, provenance checks, and the outstanding
+owner licensing decision; no project/model license has been selected.
+
 ## Repository Structure
 
 ```text
@@ -208,6 +223,7 @@ frontend/                    Next.js local demo interface
 docs/                        Architecture, evidence, and run guides
 notebooks/                   Historical training and optional Qwen evaluation
 outputs/benchmarks/          Tracked frozen P1/P2 evidence
+outputs/ppo_v2/              Proposed tracked development/held-out evidence
 ```
 
 ## Limitations
@@ -221,9 +237,10 @@ outputs/benchmarks/          Tracked frozen P1/P2 evidence
 - The historical Qwen policy has a first-token action collision.
 - Controlled Qwen and Hybrid benchmarks are incomplete; Hybrid real-model
   termination remains unresolved.
-- PPO and Qwen artifacts are external and are not stored in Git.
-- P5 automated validation passed, but manual browser verification of visual
-  interactions and replacement screenshots remains pending.
+- Historical/Fresh PPO and Qwen artifacts remain external; only the frozen
+  PPO-v2 deployment checkpoint is proposed for direct Git tracking.
+- All 11 manual frontend checks were reported passed by the owner after
+  PPO-v2 integration; replacement screenshot capture remains separate.
 
 ## Future Work
 

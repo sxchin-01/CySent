@@ -52,7 +52,7 @@ class IntelligenceController:
         if source in {
             "heuristic_ai", "ppo_ai", "ppo_agent", "hf_llm_agent", "hf_generative_legacy",
             "random", "heuristic", "ppo_historical_checkpoint", "ppo_fresh_checkpoint",
-            "qwen_rl", "hybrid_router",
+            "qwen_rl", "hybrid_router", "ppo_v2_masked",
         }:
             choice = self._heuristic_choice(assets=assets, risk_breakdown=risk_breakdown, forecast=forecast)
             # For ppo_ai source, this is a recommendation wrapper only; external PPO action remains authoritative.

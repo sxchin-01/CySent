@@ -42,7 +42,7 @@ test("replay action details follow the selected frame and reset clears them", as
   };
   const componentNames = [
     "AICommander", "ActionControls", "IncidentFeed", "MetricsPanel",
-    "NetworkGraph", "ReplayControls", "Topbar",
+    "NetworkGraph", "ReplayControls", "Topbar", "BenchmarkComparison",
   ];
   const components = Object.fromEntries(componentNames.map((name) => [name, () => null]));
   const module = { exports: {} };

@@ -1,0 +1,44 @@
+# Isolated experiment. No settings here affect the application or legacy agents.
+schema_version: ppo_v2_experiment_v1
+training:
+  total_timesteps: 307200
+  n_envs: 4
+  n_steps: 512
+  batch_size: 256
+  n_epochs: 10
+  learning_rate: 0.00025
+  ent_coef: 0.003
+  gamma: 0.997
+  gae_lambda: 0.97
+  net_arch: [64, 64]
+  activation: Tanh
+  clip_range: 0.2
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  normalize_advantage: true
+  device: cpu
+  torch_threads: 1
+evaluation:
+  max_steps: 150
+  checkpoint_interval: 51200
+  inference_modes: [deterministic, stochastic]
+  baselines: [random, heuristic]
+  split: development
+selection:
+  # Development-only gate, not a claim of superiority to either baseline.
+  breach_reference: random
+  maximum_breach_increase: 0.0
+  availability_reference: heuristic
+  maximum_uptime_decrease: 0.01
+  ranking: [final_network_risk, breach_rate, mean_uptime, total_reward]
+seeds:
+  training: [1001, 1002, 1003]
+  development: [100, 101, 102, 103, 104]
+  held_out: [200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+             210, 211, 212, 213, 214, 215, 216, 217, 218, 219]
+  regression: [42, 43, 44]
+cases:
+  - {scenario: bank, difficulty: hard, attacker: ransomware_gang}
+  - {scenario: saas, difficulty: hard, attacker: silent_apt}
+  - {scenario: hospital, difficulty: medium, attacker: insider_saboteur}
+output_root: backend/train/artifacts/ppo_v2

@@ -14,6 +14,7 @@ from backend.agents.identities import (
     LIVE_AGENT_ALIASES,
     QWEN_RL_AGENT,
     RANDOM_AGENT,
+    PPO_V2_AGENT,
 )
 from backend.agents.ppo_agent import PPOAgent
 from backend.agents.qwen_rl_policy import QWEN_RL_SOURCE_ID, QwenRLPolicyAgent
@@ -45,6 +46,10 @@ class AgentRouter:
         self.ppo_agent: Optional[PPOAgent] = None if initialize_ppo else ppo_agent
         self.hf_agent: Optional[HFAgent] = None if initialize_hf else hf_agent
         self.random_agent: RandomAgent = RandomAgent()
+        self.ppo_v2_agent = None
+        self.fresh_ppo_agent = None
+        self.heuristic_agent = None
+        self.agent_errors: Dict[str, str] = {}
         self._initialize_agents(initialize_ppo=initialize_ppo, initialize_hf=initialize_hf)
 
         # Credit saving modes
@@ -109,11 +114,52 @@ class AgentRouter:
     def _hf_source_id(self) -> str:
         return str(getattr(self.hf_agent, "source_id", LEGACY_HF_AGENT))
 
+    def _live_agent(self, identity: str):
+        """Load the independent live policies only when requested; never substitute."""
+        attribute = {
+            PPO_V2_AGENT: "ppo_v2_agent", FRESH_PPO_AGENT: "fresh_ppo_agent",
+            HEURISTIC_AGENT: "heuristic_agent",
+        }[identity]
+        agent = getattr(self, attribute)
+        if agent is None:
+            try:
+                if identity == PPO_V2_AGENT:
+                    from backend.agents.ppo_v2_agent import PPOV2Agent
+                    agent = PPOV2Agent()
+                elif identity == FRESH_PPO_AGENT:
+                    agent = PPOAgent(artifact_id="fresh_ppo", device="cpu")
+                else:
+                    from backend.agents.heuristic_agent import HeuristicAgent
+                    agent = HeuristicAgent()
+                setattr(self, attribute, agent)
+                self.agent_errors.pop(identity, None)
+            except Exception as exc:
+                self.agent_errors[identity] = f"{type(exc).__name__}: {exc}"
+                return None
+        return agent
+
+    def _predict_live(self, observation: Any, state: Dict[str, Any]) -> int:
+        identity = self.default_agent
+        agent = self._live_agent(identity)
+        if agent is None:
+            raise RuntimeError(f"{identity} unavailable: {self.agent_errors.get(identity)}")
+        if identity == PPO_V2_AGENT:
+            action = agent.predict_action(observation, state)
+        elif identity == FRESH_PPO_AGENT:
+            action = agent.predict_action(observation, deterministic=True)
+        else:
+            action = agent.predict_action(state)
+        self.last_used_agent = identity
+        return int(action)
+
     def predict_action(self, observation: Any, state: Dict[str, Any]) -> int:
         """Route action prediction to appropriate agent with fallback."""
         self.last_fallback_reason = None
         network_risk = state.get("network_risk", 0.0)
         self.turn_counter += 1
+
+        if self.default_agent in {PPO_V2_AGENT, FRESH_PPO_AGENT, HEURISTIC_AGENT}:
+            return self._predict_live(observation, state)
 
         if self.default_agent == RANDOM_AGENT:
             self.last_used_agent = RANDOM_AGENT
@@ -168,6 +214,9 @@ class AgentRouter:
         network_risk = state.get("network_risk", 0.0)
         self.turn_counter += 1
 
+        if self.default_agent in {PPO_V2_AGENT, FRESH_PPO_AGENT, HEURISTIC_AGENT}:
+            return self._predict_live(observation, state)
+
         if self.default_agent == RANDOM_AGENT:
             self.last_used_agent = RANDOM_AGENT
             return int(self.random_agent.predict_action())
@@ -212,6 +261,9 @@ class AgentRouter:
 
     def get_active_agent_name(self) -> str:
         """Get the name of the currently active agent for UI display."""
+        labels = {PPO_V2_AGENT: "PPO-v2 (Masked)", FRESH_PPO_AGENT: "Fresh PPO Defender", HEURISTIC_AGENT: "Heuristic Baseline"}
+        if self.last_used_agent in labels:
+            return labels[self.last_used_agent]
         if self.last_used_agent in {LEGACY_HF_AGENT, QWEN_RL_SOURCE_ID}:
             if self.hf_agent is not None:
                 return self.hf_agent.deployment_label()
@@ -226,6 +278,10 @@ class AgentRouter:
         self.turn_counter = 0
         self.last_fallback_reason = None
         self.random_agent.reset(seed)
+        if self.ppo_v2_agent is not None:
+            self.ppo_v2_agent.reset(seed)
+        if self.heuristic_agent is not None:
+            self.heuristic_agent.reset()
         reset_hf = getattr(self.hf_agent, "reset", None)
         if callable(reset_hf):
             reset_hf(seed)
@@ -233,6 +289,8 @@ class AgentRouter:
     def is_agent_available(self, agent_name: str) -> bool:
         """Check if a specific agent is available."""
         canonical = LIVE_AGENT_ALIASES.get(agent_name, agent_name)
+        if canonical in {PPO_V2_AGENT, FRESH_PPO_AGENT, HEURISTIC_AGENT}:
+            return self._live_agent(canonical) is not None
         if canonical == HISTORICAL_PPO_AGENT:
             return self.ppo_agent is not None and self.ppo_agent.is_available()
         elif canonical == QWEN_RL_AGENT:
@@ -287,7 +345,7 @@ class AgentRouter:
             return True
 
         self.default_agent = canonical
-        if canonical == HISTORICAL_PPO_AGENT:
+        if canonical in {HISTORICAL_PPO_AGENT, PPO_V2_AGENT, FRESH_PPO_AGENT, HEURISTIC_AGENT}:
             # Explicit PPO selection should never route through HF.
             self.mode = "ppo_only"
             self.full_llm = False

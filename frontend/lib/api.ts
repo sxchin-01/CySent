@@ -1,7 +1,8 @@
-import { AgentsResponse, EnvState, StepResult } from "@/lib/types";
+import { AgentsResponse, EnvState, PPOV2Evidence, StepResult } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 const REQUEST_TIMEOUT_MS = 12_000;
+let browserSessionId: string | undefined;
 
 function buildApiBases(): string[] {
   const bases = new Set<string>();
@@ -49,8 +50,14 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     lastBase = base;
 
     try {
+      const headers = new Headers(init?.headers);
+      if (typeof window !== "undefined") {
+        browserSessionId ??= window.crypto.randomUUID();
+        headers.set("X-Session-ID", browserSessionId);
+      }
       const res = await fetch(`${base}${path}`, {
         ...init,
+        headers,
         cache: init?.cache ?? "no-store",
         signal: controller.signal,
       });
@@ -107,6 +114,10 @@ export async function fetchState(): Promise<EnvState> {
 
 export async function fetchAgents(): Promise<AgentsResponse> {
   return requestJson<AgentsResponse>("/agents");
+}
+
+export async function fetchPPOV2Benchmarks(): Promise<PPOV2Evidence> {
+  return requestJson<PPOV2Evidence>("/benchmarks/ppo-v2");
 }
 
 export async function step(): Promise<StepResult> {

@@ -6,6 +6,7 @@ export type ActionSource =
   | "heuristic"
   | "ppo_historical_checkpoint"
   | "ppo_fresh_checkpoint"
+  | "ppo_v2_masked"
   | "qwen_rl"
   | "hybrid_router";
 
@@ -15,12 +16,33 @@ export type AgentAvailability = {
   live_selectable: boolean;
   available: boolean;
   reason: string | null;
+  inference_mode?: string;
+  masking_enabled?: boolean;
+  provenance?: Record<string, unknown> | null;
 };
 
 export type AgentsResponse = {
   agents: AgentAvailability[];
   legacy_compatibility_identity: string;
   artifact_manifest: Record<string, unknown>;
+};
+
+export type PPOV2Evidence = {
+  split: string;
+  seeds: number[];
+  max_steps: number;
+  episodes_per_agent: number;
+  training_runs: Array<{
+    run: string; training_seed: number; variant: string; timesteps: number;
+    status: string; eligibility: string; inference_mode: string | null;
+  }>;
+  held_out_runs: Array<{
+    run: string; deployment_candidate: boolean; checkpoint_sha256: string;
+    inference_mode: string; source: string;
+    summaries: Array<{ agent: string; sample_count: number; [key: string]: string | number }>;
+  }>;
+  masked_three_seed_mean: Record<string, number>;
+  limitations: string;
 };
 
 export type AssetState = {

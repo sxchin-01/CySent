@@ -16,6 +16,7 @@ from backend.agents.identities import (
     HYBRID_AGENT,
     QWEN_RL_AGENT,
     RANDOM_AGENT,
+    PPO_V2_AGENT,
 )
 from backend.agents.qwen_rl_policy import QWEN_RL_POLICY_MODE, QWEN_RL_SOURCE_ID, QwenRLPolicyAgent
 from backend.agents.ppo_agent import CUSTOM_PPO_IDENTITY, PPOAgent
@@ -55,7 +56,7 @@ class DeploymentContractTests(unittest.TestCase):
     def test_canonical_identities_match_authoritative_benchmark(self) -> None:
         self.assertEqual(CANONICAL_RESEARCH_AGENTS, (
             RANDOM_AGENT, HEURISTIC_AGENT, HISTORICAL_PPO_AGENT,
-            FRESH_PPO_AGENT, QWEN_RL_AGENT, HYBRID_AGENT,
+            FRESH_PPO_AGENT, PPO_V2_AGENT, QWEN_RL_AGENT, HYBRID_AGENT,
         ))
         self.assertEqual(benchmark_agents.PPO_AGENT, HISTORICAL_PPO_AGENT)
         self.assertEqual(benchmark_agents.FRESH_PPO_AGENT, FRESH_PPO_AGENT)

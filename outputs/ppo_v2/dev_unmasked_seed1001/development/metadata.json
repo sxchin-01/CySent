@@ -1,0 +1,111 @@
+{
+  "split": "development",
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "cases": [
+    {
+      "scenario": "bank",
+      "difficulty": "hard",
+      "attacker": "ransomware_gang"
+    },
+    {
+      "scenario": "saas",
+      "difficulty": "hard",
+      "attacker": "silent_apt"
+    },
+    {
+      "scenario": "hospital",
+      "difficulty": "medium",
+      "attacker": "insider_saboteur"
+    }
+  ],
+  "variant": "unmasked",
+  "masking_enabled": false,
+  "observation_schema": {
+    "version": "ppo_v2_public_cooldowns_v1",
+    "environment_dimensions": 67,
+    "policy_dimensions": 71,
+    "appended_features": [
+      "cooldown_rotate_credentials/2",
+      "cooldown_restore_backup/2",
+      "cooldown_investigate_top_alert/2",
+      "cooldown_segment_finance_database/2"
+    ],
+    "range": [
+      0.0,
+      1.0
+    ]
+  },
+  "max_steps": 150,
+  "expected_episode_count": 60,
+  "completed_episode_count": 60,
+  "failures": [],
+  "inference_modes": [
+    "deterministic",
+    "stochastic"
+  ],
+  "held_out_accessed": false,
+  "selected": {
+    "agent": "ppo_v2_unmasked_stochastic",
+    "sample_count": 15,
+    "total_reward_mean": 190.17430224653464,
+    "total_reward_std": 50.84161593964004,
+    "breach_rate_mean": 0.019047619047619046,
+    "breach_rate_std": 0.0712696645099798,
+    "successful_attacks_mean": 24.0,
+    "successful_attacks_std": 4.412104562073146,
+    "prevented_attacks_mean": 111.4,
+    "prevented_attacks_std": 14.439759924135396,
+    "prevention_rate_mean": 0.8213302081574336,
+    "prevention_rate_std": 0.03337326211292284,
+    "compromised_assets_mean": 0.13333333333333333,
+    "compromised_assets_std": 0.4988876515698589,
+    "critical_compromised_assets_mean": 0.13333333333333333,
+    "critical_compromised_assets_std": 0.4988876515698589,
+    "mean_network_risk_mean": 0.1145519091318046,
+    "mean_network_risk_std": 0.02722226361482106,
+    "final_network_risk_mean": 0.07589138141973091,
+    "final_network_risk_std": 0.06674769829950433,
+    "peak_network_risk_mean": 0.2577182229309134,
+    "peak_network_risk_std": 0.03813143917250982,
+    "mean_uptime_mean": 0.9114621848739497,
+    "mean_uptime_std": 0.00922913829527363,
+    "final_uptime_mean": 0.8857142857142859,
+    "final_uptime_std": 0.0773717943298663,
+    "mean_downtime_mean": 0.08853781512605045,
+    "mean_downtime_std": 0.009229138295273628,
+    "action_cost_mean": 17.54933333333332,
+    "action_cost_std": 1.94497460708931,
+    "substituted_actions_mean": 1.2666666666666666,
+    "substituted_actions_std": 0.9977753031397177,
+    "substitution_rate_mean": 0.008784313725490196,
+    "substitution_rate_std": 0.006682487954694854,
+    "repeated_actions_mean": 16.733333333333334,
+    "repeated_actions_std": 4.186751591495355,
+    "repeated_action_rate_mean": 0.11542026206455737,
+    "repeated_action_rate_std": 0.024536414944718973,
+    "survival_turns_mean": 145.66666666666666,
+    "survival_turns_std": 16.21384867602041,
+    "decision_latency_ms_mean": 0.3894458656059274,
+    "decision_latency_ms_std": 0.01400254380334824,
+    "fallback_count_mean": 0.0,
+    "fallback_count_std": 0.0
+  },
+  "selection_gate": {
+    "breach_reference": "random",
+    "maximum_breach_increase": 0.0,
+    "availability_reference": "heuristic",
+    "maximum_uptime_decrease": 0.01,
+    "ranking": [
+      "final_network_risk",
+      "breach_rate",
+      "mean_uptime",
+      "total_reward"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # CySent v1 Run Guide
 
-CySent v1 is a reproducible research and demonstration system. The artifact-free live path runs Random and manual actions on CPU; the artifact-free benchmark path also includes Heuristic. PPO and Qwen paths require separately supplied model artifacts.
+CySent v1 is a reproducible research and demonstration system. Random, Heuristic, and manual actions run without model artifacts. The PPO-v2 package includes one frozen CPU checkpoint and its evaluation evidence. Historical/Fresh PPO and Qwen still require separately supplied artifacts.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ From the repository root on Windows:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r backend/requirements-cpu.txt
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-ppo-v2.txt
 cd frontend
 npm install
 cd ..
@@ -25,6 +25,49 @@ cd ..
 On Linux or macOS, replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`.
 
 The CPU setup does not require a Hugging Face token, a PPO checkpoint, or a Qwen artifact for the Random/manual demo or Random/Heuristic benchmarks.
+
+### Bundled PPO-v2 CPU Demo
+
+The setup above installs the existing CPU requirements plus the matching `sb3-contrib==2.8.0` dependency.
+The package tracks the frozen checkpoint directly at `backend/train/artifacts/ppo_v2/masked_seed1003/checkpoints/step_307200.zip`; no model download or Git LFS is needed.
+Its SHA-256 must be `a1029ca4e3ee7b7898141577e9f826190f4b16250451b9df400029ffe83e1d32`.
+Verify it with `python -m backend.artifacts ppo_v2_masked`.
+The demo recommends `PPO-v2 (Masked)` when available; explicitly choose Random for an artifact-free demo.
+Missing dependencies, missing files, hash mismatches, or incompatible dimensions disable PPO-v2 without substituting another policy.
+
+The frozen seed-1003 MaskablePPO policy uses stochastic, episode-seeded CPU categorical sampling,
+71 policy features (the unchanged 67 simulator features plus four public normalized cooldowns), and mechanical masks.
+Historical PPO and Fresh PPO remain separately selectable with their original checkpoints and deterministic inference.
+Heuristic is also available live without model artifacts. Hybrid continues to use Historical PPO, not PPO-v2.
+
+`GET /benchmarks/ppo-v2` reads and validates saved evidence under `outputs/ppo_v2/`; it never runs a benchmark.
+The dashboard keeps seeds 200-219 separate from historical seeds 42-44, and labels the ineligible unmasked seed-1003 run as diagnostic only.
+Descriptive held-out results are not claims of statistical significance or real-world effectiveness.
+The exact proposed Git package is listed in `docs/ppo-v2-tracking.txt`:
+
+- One 254,871-byte runtime checkpoint, verified against `configs/artifacts_v1.json`.
+- Six training `manifest.json`/`selection.json` pairs. The manifests already contain the full training configuration; duplicate per-run `config.json` files are unnecessary for the app.
+- Five held-out evidence sets, each containing `provenance.json` and `held_out/{episodes.csv,summary.csv,metadata.json,action_distribution.csv}`.
+- Six development evidence sets with the equivalent files under `development/`, including `dev_unmasked_seed1003_diagnostic`. These retain the ineligible control's diagnostic evidence without treating it as an eligible held-out policy.
+
+The 68 artifact files total 13,170,790 bytes (12.56 MiB). No other checkpoints, training logs, intermediate development assessments, or backup archives are included. Existing local experiment files remain untouched.
+The loader requires the 38-file runtime/evidence subset (checkpoint, 12 training files, and 25 held-out files); the other 30 development files preserve the complete six-run development record.
+Missing or inconsistent saved evidence produces an unavailable response, never replacement values.
+
+The existing `.gitignore` remains unchanged. Narrow `.gitattributes` rules disable newline conversion only for the frozen PPO-v2 checkpoint, training manifest/selection pairs, and PPO-v2 evidence, preserving original bytes even with `core.autocrlf=true`.
+Saved CSV CRLF terminators are recognized as line endings by Git whitespace checks; the standard blank-at-end and indentation checks remain enabled.
+The 93-path allowlist includes the 22 approved implementation/integration files, these packaging documentation/attribute files, and the 68 artifacts. As with previously tracked frozen benchmark evidence, only exact approved ignored paths should be force-added. From the repository root, after owner review:
+
+```powershell
+git add -f --pathspec-from-file=docs/ppo-v2-tracking.txt
+git diff --cached --check
+git diff --cached --stat
+git diff --cached --name-only
+```
+
+This command does not include unrelated notebook changes, `frontend/next-env.d.ts`, secrets, caches, or backup ZIPs. Do not replace it with a directory-wide add.
+No repository/model license is declared. Owner confirmation of checkpoint redistribution rights and the intended licensing policy remains outstanding before public release; this packaging change does not grant or select one. Installed Stable-Baselines3 and SB3-Contrib metadata declare MIT, which does not by itself establish a license for this project's source or trained checkpoint.
+All 11 manual frontend verification checks were reported passed by the owner after integration; replacement screenshot capture is a separate presentation task.
 
 ## Start the Backend
 
@@ -76,7 +119,7 @@ The runner rejects frozen directories and their descendants, and rejects nonempt
 
 ## PPO Artifacts
 
-PPO checkpoints are intentionally not bundled as ordinary source dependencies. The frozen identities are:
+Historical and Fresh PPO checkpoints are not bundled; their loader and frozen identities remain unchanged. PPO-v2 alone is included in the package described above.
 
 | Identity | Expected path | SHA-256 |
 | --- | --- | --- |
@@ -137,6 +180,7 @@ npm run build
 | Path | Fresh clone | External artifact | GPU | v1 status |
 | --- | --- | --- | --- | --- |
 | Random / Heuristic / manual | Yes | No | No | Reproducible CPU demo |
+| PPO-v2 Masked | Yes, with the proposed tracked package | No | No | Frozen stochastic CPU policy and saved held-out view |
 | Historical / Fresh PPO | Code only | Required | No | Reproducible after hash verification |
 | Qwen RL | Code only | Required | Yes for intended evaluation | Real smoke verified; controlled benchmark incomplete |
 | Hybrid Router | Code only | PPO and Qwen required | Yes for Qwen branch | Routing tested; real-model smoke incomplete |

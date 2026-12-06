@@ -6,6 +6,7 @@
     "heuristic",
     "ppo_historical_checkpoint",
     "ppo_fresh_checkpoint",
+    "ppo_v2_masked",
     "qwen_rl",
     "hybrid_router"
   ],
@@ -26,6 +27,22 @@
       "sha256": "7BA9122F3AE4BD67E539EC3BEE95EB587F63F22091605DDEF044190586DC0197",
       "compute": "CPU",
       "unavailable_behavior": "ppo_fresh_checkpoint is unavailable; no historical checkpoint is substituted"
+    },
+    "ppo_v2_masked": {
+      "agent_identity": "ppo_v2_masked",
+      "required_for_cpu_demo": false,
+      "local_path": "backend/train/artifacts/ppo_v2/masked_seed1003/checkpoints/step_307200.zip",
+      "sha256": "A1029CA4E3EE7B7898141577E9F826190F4B16250451B9DF400029FFE83E1D32",
+      "algorithm": "MaskablePPO",
+      "training_seed": 1003,
+      "training_timesteps": 307200,
+      "environment_observations": 67,
+      "policy_observations": 71,
+      "actions": 12,
+      "masking_enabled": true,
+      "inference_mode": "stochastic",
+      "compute": "CPU",
+      "unavailable_behavior": "ppo_v2_masked is unavailable; no other policy is substituted"
     },
     "qwen_merged": {
       "agent_identity": "qwen_rl",

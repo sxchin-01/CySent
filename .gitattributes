@@ -1,0 +1,7 @@
+# Preserve frozen PPO-v2 artifact bytes; do not normalize line endings.
+backend/train/artifacts/ppo_v2/masked_seed1003/checkpoints/step_307200.zip -text
+backend/train/artifacts/ppo_v2/*/manifest.json -text
+backend/train/artifacts/ppo_v2/*/selection.json -text
+outputs/ppo_v2/** -text
+# Saved CSVs use CRLF; retain the normal whitespace checks without flagging CR.
+outputs/ppo_v2/**/*.csv whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

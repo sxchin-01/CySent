@@ -25,6 +25,7 @@ from backend.agents.identities import (
     LEGACY_HF_AGENT,
     QWEN_RL_AGENT,
     RANDOM_AGENT,
+    PPO_V2_AGENT,
 )
 from backend.agents.router import VALID_AGENT_NAMES
 from backend.artifacts import load_artifact_manifest
@@ -88,7 +89,7 @@ class ResetRequest(BaseModel):
     difficulty: str = "medium"
     attacker: str = "legacy_default"
     strategy_mode: str = "balanced"
-    action_source: str = HISTORICAL_PPO_AGENT
+    action_source: str = PPO_V2_AGENT
     intelligence_enabled: bool = True
 
 
@@ -148,6 +149,7 @@ class CySentRuntime:
                 "intelligence": self.last_info.get("intelligence", {}),
                 "events": self.last_info.get("events", []),
                 "alerts": self.last_info.get("alerts", []),
+                "defender": self.last_info.get("defender", {}),
                 "narrative": self.last_info.get("narrative", ""),
                 "termination_reason": self.last_info.get("termination_reason", "active"),
             }
@@ -230,6 +232,20 @@ def _execute_action(
     info["selected_action_name"] = ACTION_NAMES[action]
     info["active_agent"] = active_agent
     info["action_mode"] = action_mode
+    info["action_source"] = action_source
+    policy_provenance = None
+    if action_source == PPO_V2_AGENT:
+        policy_provenance = {
+            **rt.agent_router.ppo_v2_agent.provenance,
+            "inference_mode": "stochastic", "masking_enabled": True,
+            "environment_observations": 67, "policy_observations": 71,
+        }
+    info["policy_provenance"] = policy_provenance
+    if rt.env.replay:
+        rt.env.replay[-1].update({key: info[key] for key in (
+            "selected_action", "selected_action_name", "action_name", "active_agent",
+            "action_source", "action_mode", "policy_provenance",
+        )})
 
     if terminated or truncated:
         rt.replays[rt.current_episode_id] = list(rt.env.replay)
@@ -248,6 +264,7 @@ def _execute_action(
         "active_agent": info.get("active_agent"),
         "action_source": action_source,
         "action_mode": info.get("action_mode"),
+        "policy_provenance": policy_provenance,
         "network_risk": info["network_risk"],
         "risk_breakdown": info.get("risk_breakdown", {}),
         "assets": info["assets"],
@@ -277,19 +294,20 @@ def get_state(request: Request) -> Dict[str, Any]:
 def get_agents(request: Request) -> Dict[str, Any]:
     """Expose canonical research identities without implying unsupported live availability."""
     rt = _get_runtime(request)
-    live_supported = {RANDOM_AGENT, HISTORICAL_PPO_AGENT, QWEN_RL_AGENT, HYBRID_AGENT}
+    live_supported = {RANDOM_AGENT, HEURISTIC_AGENT, HISTORICAL_PPO_AGENT, FRESH_PPO_AGENT, PPO_V2_AGENT, QWEN_RL_AGENT, HYBRID_AGENT}
     agents = []
-    availability = {
-        identity: bool(identity in live_supported and rt.agent_router.is_agent_available(identity))
-        for identity in CANONICAL_RESEARCH_AGENTS
-    }
+    with rt.state_lock:
+        availability = {
+            identity: bool(identity in live_supported and rt.agent_router.is_agent_available(identity))
+            for identity in CANONICAL_RESEARCH_AGENTS
+        }
     for identity in CANONICAL_RESEARCH_AGENTS:
         selectable = identity in live_supported
         available = availability[identity]
-        if identity in {HEURISTIC_AGENT, FRESH_PPO_AGENT}:
-            reason = "benchmark-only; not available as a live demo agent"
-        elif available:
+        if available:
             reason = None
+        elif identity in {PPO_V2_AGENT, FRESH_PPO_AGENT}:
+            reason = rt.agent_router.agent_errors.get(identity, "verified checkpoint is unavailable")
         elif identity == HISTORICAL_PPO_AGENT:
             reason = "verified Historical PPO checkpoint is unavailable"
         elif identity == QWEN_RL_AGENT:
@@ -309,12 +327,29 @@ def get_agents(request: Request) -> Dict[str, Any]:
             "live_selectable": selectable,
             "available": available,
             "reason": reason,
+            **({"inference_mode": "stochastic", "masking_enabled": True,
+                "provenance": rt.agent_router.ppo_v2_agent.provenance if available else None}
+               if identity == PPO_V2_AGENT else {}),
         })
     return {
         "agents": agents,
+        "recommended_demo_agent": PPO_V2_AGENT,
         "legacy_compatibility_identity": LEGACY_HF_AGENT,
         "artifact_manifest": load_artifact_manifest(),
     }
+
+
+@app.get("/benchmarks/ppo-v2")
+def get_ppo_v2_benchmark() -> Dict[str, Any]:
+    from backend.benchmark_evidence import load_ppo_v2_evidence
+    try:
+        return load_ppo_v2_evidence()
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(status_code=503, detail={
+            "code": "benchmark_evidence_unavailable",
+            "message": "Saved PPO-v2 evidence is missing or inconsistent.",
+            "reason": str(exc),
+        }) from exc
 
 
 @app.post("/reset")

@@ -1,0 +1,329 @@
+{
+  "created_utc": "2026-12-06T16:07:15.602089+00:00",
+  "git": {
+    "commit": "0d1cf10f8828a9df62e6ee2201f71778c1130b36",
+    "branch": "experiment/ppo-improvement",
+    "dirty": true,
+    "status": [
+      "M frontend/next-env.d.ts",
+      " M notebooks/cysent_qwen_evaluation.ipynb",
+      "?? backend/env/ppo_v2_wrapper.py",
+      "?? backend/requirements-ppo-v2.txt",
+      "?? backend/train/ppo_v2_experiment.py",
+      "?? configs/ppo_v2.yaml",
+      "?? openapi.json",
+      "?? p0_p1_changes.patch",
+      "?? ppo_v2_masked_seed1001_backup.zip",
+      "?? tests/test_ppo_v2.py"
+    ]
+  },
+  "source_sha256": {
+    "backend/env/security_env.py": "0b6933391193c42b00cff7410b84f522ba8584dded3d5c6259201a5f89aaaab8",
+    "backend/env/reward.py": "84419617cfbee5fff579f058477d3caba5321e732e6e06541ce101545609521d",
+    "backend/env/threat_engine.py": "e5578f8664afa519c51e1ad34735d40fd02078c73ebc85b3bd981accfb6fe4e3",
+    "backend/env/risk.py": "e5650066bce5dadb91faa4595d2bdacd4a4c7e2e30ea84286e9b90c9c8dcdb81",
+    "backend/env/config_loader.py": "00a58ec1251f5977b9ce1499b86de30ddc681e3ba0021bedb39fd7bb7bdd6c83",
+    "configs/v1_locked.yaml": "67e1d86893938bd926214e8314be10626abb05c4cdbdaa45bb7dc37704b25381",
+    "backend/agents/random_agent.py": "4dcdfca860fe7b930fdd1665f7d54510b84c89537a1e26a43240c4e83f2b8621",
+    "backend/agents/heuristic_agent.py": "aacbd3c14fc4e089830aa2eaee86d7919bf6532f9e2f5288f37b173be4d5b6b0",
+    "backend/train/benchmark_agents.py": "668fb9ebeb02720f5697328490c87943dbe3f45da7d10d29ad7bda5fbe722da6",
+    "backend/env/ppo_v2_wrapper.py": "2e2790634afcd773c2e90fa755d2f24ffdce65bf50f9cafea6608d128fae548a",
+    "backend/train/ppo_v2_experiment.py": "e9729d21c54d3f2d1e71017c390470d8c6b6d391a0ff11a0a0ddb9b94997a17b",
+    "configs/ppo_v2.yaml": "56348058780cdb753e3274d3074921c00435ade3b398ba0574ef25fe340fe0a2",
+    "backend/requirements-ppo-v2.txt": "dad785634c122b4e51e480acddc0b85f58acdf0afa78b05a4295c6aaf3ae56db",
+    "configs/agents.yaml": "06feb2c25535fe42eb90e0084baa93ae4e66be9a36aca91d62156199b7fe2859",
+    "backend/env/scenarios/bank.yaml": "2532ebaf7b09d3afec1fe33f469541bd1d57880960c93ca327a7158ca6ed12c2",
+    "backend/env/scenarios/government.yaml": "5c9c867370b12925fe3132aa9a884aa731a4723a28dfc9d4f646ffedccaf97d1",
+    "backend/env/scenarios/hospital.yaml": "e4d062be96714773cc2f9a66105b340c65d42dd4355d18b263afaf0f6cf11528",
+    "backend/env/scenarios/manufacturing.yaml": "72497866487a70a058048d699daddca93ee8c9c5e88e2e6a13ff8b3a01154f4a",
+    "backend/env/scenarios/saas.yaml": "7b36fb619b6246fd13f7037d90c3a36f04e6e8a4350fd933305a327dba86a929",
+    "backend/env/profiles/attackers.yaml": "4383e76bc103aca41704edd8e63fc45fc6273a734ca06e46757321192fc0072f",
+    "backend/env/profiles/difficulty.yaml": "539a10d3054b5f9fd6905ce40a8271ea9923781b3e792bfbdfc2e1f0fc04b282",
+    "backend/env/events.py": "5fedfb452d0dd8f3f42e174eb3e772ca3cd9e3b62eb5070e7473d186ac7eebf9"
+  },
+  "config": {
+    "schema_version": "ppo_v2_experiment_v1",
+    "training": {
+      "total_timesteps": 307200,
+      "n_envs": 4,
+      "n_steps": 512,
+      "batch_size": 256,
+      "n_epochs": 10,
+      "learning_rate": 0.00025,
+      "ent_coef": 0.003,
+      "gamma": 0.997,
+      "gae_lambda": 0.97,
+      "net_arch": [
+        64,
+        64
+      ],
+      "activation": "Tanh",
+      "clip_range": 0.2,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "normalize_advantage": true,
+      "device": "cpu",
+      "torch_threads": 1
+    },
+    "evaluation": {
+      "max_steps": 150,
+      "checkpoint_interval": 51200,
+      "inference_modes": [
+        "deterministic",
+        "stochastic"
+      ],
+      "baselines": [
+        "random",
+        "heuristic"
+      ],
+      "split": "development"
+    },
+    "selection": {
+      "breach_reference": "random",
+      "maximum_breach_increase": 0.0,
+      "availability_reference": "heuristic",
+      "maximum_uptime_decrease": 0.01,
+      "ranking": [
+        "final_network_risk",
+        "breach_rate",
+        "mean_uptime",
+        "total_reward"
+      ]
+    },
+    "seeds": {
+      "training": [
+        1001,
+        1002,
+        1003
+      ],
+      "development": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "held_out": [
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219
+      ],
+      "regression": [
+        42,
+        43,
+        44
+      ]
+    },
+    "cases": [
+      {
+        "scenario": "bank",
+        "difficulty": "hard",
+        "attacker": "ransomware_gang"
+      },
+      {
+        "scenario": "saas",
+        "difficulty": "hard",
+        "attacker": "silent_apt"
+      },
+      {
+        "scenario": "hospital",
+        "difficulty": "medium",
+        "attacker": "insider_saboteur"
+      }
+    ],
+    "output_root": "backend/train/artifacts/ppo_v2"
+  },
+  "config_sha256": "d4162493e5a48a23a0df4675c0078ea5d99a0f4913ecdf0b9b63e83c852bf469",
+  "versions": {
+    "torch": "2.11.0",
+    "stable-baselines3": "2.8.0",
+    "sb3-contrib": "2.8.0",
+    "gymnasium": "1.2.3",
+    "numpy": "2.4.4",
+    "PyYAML": "6.0.3"
+  },
+  "python": "3.14.2 (tags/v3.14.2:df79316, Dec  5 2025, 17:18:21) [MSC v.1944 64 bit (AMD64)]",
+  "observation_schema": {
+    "version": "ppo_v2_public_cooldowns_v1",
+    "environment_dimensions": 67,
+    "policy_dimensions": 71,
+    "appended_features": [
+      "cooldown_rotate_credentials/2",
+      "cooldown_restore_backup/2",
+      "cooldown_investigate_top_alert/2",
+      "cooldown_segment_finance_database/2"
+    ],
+    "range": [
+      0.0,
+      1.0
+    ]
+  },
+  "actions": {
+    "0": "do_nothing",
+    "1": "patch_hr_systems",
+    "2": "patch_web_server",
+    "3": "patch_auth_server",
+    "4": "rotate_credentials",
+    "5": "isolate_suspicious_host",
+    "6": "increase_monitoring",
+    "7": "restore_backup",
+    "8": "deploy_honeypot",
+    "9": "phishing_training",
+    "10": "investigate_top_alert",
+    "11": "segment_finance_database"
+  },
+  "requested_costs": [
+    0.02,
+    0.1,
+    0.1,
+    0.12,
+    0.18,
+    0.14,
+    0.12,
+    0.2,
+    0.09,
+    0.08,
+    0.1,
+    0.11
+  ],
+  "mask_contract": "budget_max (reset each turn); major cooldown <= 1 before step; no strategic masks",
+  "metric_definitions": {
+    "total_reward": {
+      "scope": "episode",
+      "direction": "higher",
+      "definition": "Sum of environment rewards across the episode."
+    },
+    "breach_rate": {
+      "scope": "episode-final",
+      "direction": "lower",
+      "definition": "Final compromised assets divided by total assets."
+    },
+    "successful_attacks": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "Count of RED attempts whose red_log.success is true."
+    },
+    "prevented_attacks": {
+      "scope": "episode",
+      "direction": "higher",
+      "definition": "Count of scheduled RED attempts that failed; no-attack turns are excluded."
+    },
+    "prevention_rate": {
+      "scope": "episode",
+      "direction": "higher",
+      "definition": "Prevented attacks divided by scheduled attack attempts; zero when there were no attempts."
+    },
+    "compromised_assets": {
+      "scope": "episode-final",
+      "direction": "lower",
+      "definition": "Count of compromised assets in the final state."
+    },
+    "critical_compromised_assets": {
+      "scope": "episode-final",
+      "direction": "lower",
+      "definition": "Final compromised assets listed as critical by the active scenario."
+    },
+    "mean_network_risk": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "Arithmetic mean of post-transition network risk over all turns."
+    },
+    "final_network_risk": {
+      "scope": "episode-final",
+      "direction": "lower",
+      "definition": "Network risk after the final transition."
+    },
+    "peak_network_risk": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "Maximum initial or post-transition network risk."
+    },
+    "mean_uptime": {
+      "scope": "episode",
+      "direction": "higher",
+      "definition": "Mean per-turn fraction of assets with uptime_status=true."
+    },
+    "final_uptime": {
+      "scope": "episode-final",
+      "direction": "higher",
+      "definition": "Final fraction of assets with uptime_status=true."
+    },
+    "mean_downtime": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "One minus mean uptime."
+    },
+    "action_cost": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "Sum of action_cost reported by reward_breakdown."
+    },
+    "substituted_actions": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "Requested actions replaced by a different executed action due to environment constraints."
+    },
+    "substitution_rate": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "Fraction of requested actions replaced by a different executed action."
+    },
+    "repeated_actions": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "Consecutive requested actions equal to the preceding requested action."
+    },
+    "repeated_action_rate": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "Fraction of decisions after the first that repeat the preceding requested action."
+    },
+    "survival_turns": {
+      "scope": "episode",
+      "direction": "higher",
+      "definition": "Number of transitions before termination or truncation."
+    },
+    "decision_latency_ms": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "Mean wall-clock policy decision latency per turn in milliseconds."
+    },
+    "fallback_count": {
+      "scope": "episode",
+      "direction": "lower",
+      "definition": "Decisions where a router reported fallback to another agent."
+    }
+  },
+  "training_schedule": "Each worker shuffles each three-case cycle with local NumPy SeedSequence([SB3 worker seed, worker_index,71]); episode seeds drawn from [10000,2**31-1)",
+  "sampling_contract": "Agent-local CPU torch.Generator reset to episode seed; categorical policy probabilities; no process-global RNG draws during evaluation",
+  "held_out_accessed": false,
+  "training_vectorization": "Four synchronous environments by default (DummyVecEnv); balance is by episode count, not forced equal episode duration",
+  "frozen_episode_limit": true,
+  "success_claim": "No performance claim; an eligible development checkpoint is not evidence of held-out superiority",
+  "variant": "unmasked",
+  "checkpoint": "C:\\programming\\projects\\CySent\\backend\\train\\artifacts\\ppo_v2\\unmasked_seed1001\\checkpoints\\step_256000.zip",
+  "split": "development",
+  "inference_modes": [
+    "deterministic",
+    "stochastic"
+  ],
+  "checkpoint_sha256": "e8ed22074185cd644b86900d0ec34150a809a8cbe7209c54b7fa4cd25c66dfb5",
+  "training_seed": 1001
+}

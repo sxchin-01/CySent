@@ -1,0 +1,65 @@
+{
+  "split": "development",
+  "selection_rule_frozen_in": "config.json",
+  "status": "no_eligible_checkpoint",
+  "selected": null,
+  "checkpoints": [
+    {
+      "checkpoint": "checkpoints/step_51200.zip",
+      "sha256": "6841e6d5374f935a0269003a01886390588e6023754a217cd89e474a968709cc",
+      "timesteps": 51200,
+      "development": "development/step_51200",
+      "candidate": null,
+      "inference_mode": null
+    },
+    {
+      "checkpoint": "checkpoints/step_102400.zip",
+      "sha256": "301c4600b1b3b911763911d4506e3511a21d5b1465eab1c8ad92b7037ba77406",
+      "timesteps": 102400,
+      "development": "development/step_102400",
+      "candidate": null,
+      "inference_mode": null
+    },
+    {
+      "checkpoint": "checkpoints/step_153600.zip",
+      "sha256": "7c2d1d1e3f67dd75b1bcf3946b410721c759a291d8ac61c5a4586783f1f01aca",
+      "timesteps": 153600,
+      "development": "development/step_153600",
+      "candidate": null,
+      "inference_mode": null
+    },
+    {
+      "checkpoint": "checkpoints/step_204800.zip",
+      "sha256": "308341a7c7fcd652658213a9d86f4f332c6b9e56eef23c16a02012b71227f4b0",
+      "timesteps": 204800,
+      "development": "development/step_204800",
+      "candidate": null,
+      "inference_mode": null
+    },
+    {
+      "checkpoint": "checkpoints/step_256000.zip",
+      "sha256": "f29f025ae1065582b04884271ed702a2ed251e12f6d0d566de0bca6f7b2119f2",
+      "timesteps": 256000,
+      "development": "development/step_256000",
+      "candidate": null,
+      "inference_mode": null
+    },
+    {
+      "checkpoint": "checkpoints/step_307200.zip",
+      "sha256": "797d9b39ce4251697f8f9deec28bd572c74100fdf6673a8762df25a33a821543",
+      "timesteps": 307200,
+      "development": "development/step_307200",
+      "candidate": null,
+      "inference_mode": null
+    },
+    {
+      "checkpoint": "checkpoints/final.zip",
+      "sha256": "daf217e9f16072e53158753ceb46e63461f2712da8b3a86f83779b17531d855b",
+      "timesteps": 307200,
+      "development": "development/final",
+      "candidate": null,
+      "inference_mode": null
+    }
+  ],
+  "held_out_accessed": false
+}

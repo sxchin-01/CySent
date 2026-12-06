@@ -1,0 +1,3 @@
+# Optional isolated PPO-v2 training/evaluation; the application does not import it.
+-r requirements-cpu.txt
+sb3-contrib==2.8.0

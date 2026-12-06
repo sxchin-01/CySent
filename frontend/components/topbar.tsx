@@ -36,6 +36,7 @@ const AGENT_LABELS: Record<ActionSource, string> = {
   heuristic: "Heuristic Baseline",
   ppo_historical_checkpoint: "Historical PPO",
   ppo_fresh_checkpoint: "Fresh PPO",
+  ppo_v2_masked: "PPO-v2 (Masked)",
   qwen_rl: "Qwen RL Policy",
   hybrid_router: "Hybrid Router",
 };
@@ -43,6 +44,7 @@ const AGENT_LABELS: Record<ActionSource, string> = {
 const AGENT_ICON: Record<string, typeof Cpu> = {
   ppo_historical_checkpoint: Cpu,
   ppo_fresh_checkpoint: Cpu,
+  ppo_v2_masked: Cpu,
   qwen_rl: Brain,
   hybrid_router: GitMerge,
   random: Shuffle,
@@ -53,7 +55,7 @@ export function Topbar(props: TopbarProps) {
   const AgentIcon = AGENT_ICON[props.actionSource] ?? Cpu;
   const agentOptions = props.agentOptions.map((agent) => ({
     value: agent.identity,
-    label: `${AGENT_LABELS[agent.identity]}${agent.live_selectable ? (agent.available ? "" : " - unavailable") : " - benchmark only"}`,
+    label: `${AGENT_LABELS[agent.identity]}${agent.reason === "availability metadata is loading" ? " - checking availability" : agent.live_selectable ? (agent.available ? "" : " - unavailable") : " - benchmark only"}`,
     disabled: !agent.live_selectable || !agent.available,
     title: agent.reason ?? undefined,
   }));
